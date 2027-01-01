@@ -20,10 +20,10 @@ function icon(k){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"
 all('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
 const chapters=['全部章节','绪论','确知信号','随机过程','信道','模拟调制','数字基带传输','数字带通传输']
 const storeKey='signals.recall.1'
-let state={ch:0,tab:'learn',filter:'all',scores:{},star:{},last:{},dark:false,order:null}
+let state={ch:0,tab:'learn',filter:'all',scores:{},star:{},last:{},dark:false,order:null,results:{},mode:'all',mix:null}
 try{Object.assign(state,JSON.parse(localStorage.getItem(storeKey)))}catch{}
 let notes=false,strokes=[],open=false,fromIndex=false,list=[],active,tid,priorY=0
-const key=()=>[state.tab,state.ch,state.filter].join('-')
+const key=()=>[state.tab,state.ch,state.tab==='quiz'?state.mode:state.filter].join('-')
 function save(){try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{notice('当前浏览器无法保存进度')}}
 function notice(t){clearTimeout(tid);$('#toast').textContent=t;tid=setTimeout(()=>$('#toast').textContent='',1800)}
 function theme(){
@@ -49,6 +49,10 @@ function star(c){return '<button class="icon '+(state.star[c.id]?'saved':'')+'" 
 const clean=s=>s.toLowerCase().replace(/\s+/g,'')
 const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>')
 const findText=cards.map(c=>clean(chapters[c.ch]+plain(c.q+c.a+c.n)+meta(c)))
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
 function sync(){
  const {ch,filter,tab,scores}=state
  const ok=cards.filter(c=>scores[c.id]===3).length, pc=Math.round(ok/cards.length*100)+'%'
@@ -56,7 +60,11 @@ function sync(){
  $('#compact').textContent='已掌握 '+ok+' / '+cards.length
  $('#pc').textContent=pc;$('#fill').style.width=pc
  $('#due').textContent=cards.filter(pending).length||''
- const base=cards.filter(c=>(tab!=='review'||pending(c))&&(filter==='all'||(filter==='star'?state.star[c.id]:c[filter])))
+ const quiz=tab==='quiz'
+ $('.progress strong').textContent=quiz?'刷题进度':'掌握进度'
+ $('#toolbar').style.display=quiz?'none':''
+ $('#quizTools').hidden=!quiz
+ const base=quiz?quizCards():cards.filter(c=>(tab!=='review'||pending(c))&&(filter==='all'||(filter==='star'?state.star[c.id]:c[filter])))
  const counts=chapters.map((_,j)=>base.filter(c=>!j||c.ch===j).length)
  $('#chapters').innerHTML=chapters.map((name,j)=>'<button data-ch="'+j+'" class="'+(ch===j?'on':'')+'">'+(j?'<span>0'+j+'</span>':icon('grid'))+name+'<small>'+counts[j]+'</small></button>').join('')
  $('#pick').innerHTML=chapters.map((name,j)=>'<option value="'+j+'">'+(j?'0'+j+'  ':'')+name+' ('+counts[j]+')</option>').join('')
@@ -72,7 +80,8 @@ function sync(){
  $('#random').setAttribute('aria-pressed',!!state.order)
  const q=tab==='index'?clean($('#query').value):''
  list=base.filter(c=>(!ch||c.ch===ch)&&(!q||findText[c.id-1].includes(q)))
- if(state.order&&tab!=='index')list.sort((a,b)=>state.order.indexOf(a.id)-state.order.indexOf(b.id))
+ const order=quiz?state.mix:state.order
+ if(order&&tab!=='index')list.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
  active=list.find(c=>c.id===state.last[key()])||list[0]
  if(active)state.last[key()]=active.id
  save()
@@ -80,6 +89,7 @@ function sync(){
 const stage=$('#stage')
 function draw(){
  sync()
+ if(state.tab==='quiz')return showQuiz()
  if(!list.length){
   let review=state.tab==='review',starred=state.filter==='star',reset=state.ch||state.filter!=='all'||$('#query').value
   stage.innerHTML='<div class="card empty">'+icon(starred?'bookmark':review?'check':'search')+'<h2>'+(starred?'这里还没有收藏':review?'暂时没有待复习卡片':'没有匹配的卡片')+'</h2><p>'+(starred?'点击卡片右上角的书签即可收藏。':review?'标记为「没记住」或「不太熟」的卡片会出现在这里。':'试试其他章节或关键词。')+'</p><button class="mainbtn" data-act="reset">'+(reset?'清除筛选':'回到记忆卡片')+'</button></div>';return
@@ -149,6 +159,9 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button,[data-act]');if(!el)return
  const d=el.dataset
  if(d.tab)tab(d.tab)
+ else if(d.mode){state.mode=d.mode;go()}
+ else if(d.choice!==undefined)answerQuiz(+d.choice)
+ else if(d.next)go(+d.next)
  else if(d.f){state.filter=d.f;fromIndex=false;go()}
  else if(d.ch){state.ch=+d.ch;fromIndex=false;go()}
  else if(d.star){
@@ -170,18 +183,25 @@ $('#query').oninput=draw
 $('#pick').onchange=e=>{state.ch=+e.target.value;fromIndex=false;go()}
 $('#random').onclick=()=>{
  if(state.order){state.order=null;go();notice('已恢复顺序');return}
- const a=cards.map(c=>c.id)
- for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
- state.order=a;delete state.last[key()];go();notice('已打乱顺序')
+ state.order=shuffle(cards.map(c=>c.id));delete state.last[key()];go();notice('已打乱顺序')
 }
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||$('#guide').open||e.target.matches('input,select,textarea'))return
  if(e.key==='/' ){e.preventDefault();$('#find').click()}
+ if(state.tab==='quiz')return
  if(e.key===' '&&!e.target.matches('button')){e.preventDefault();act('flip')}
  if(e.key==='ArrowRight')act('next')
  if(e.key==='ArrowLeft')act('prev')
  if(['1','2','3'].includes(e.key))rate(+e.key)
  if(e.key==='Escape'&&fromIndex)act('back')
 })
+$('#mix').onclick=()=>{
+ state.mix=state.mix?null:shuffle(drills.map(d=>d.id))
+ delete state.last[key()];go()
+}
+if(location.hash==='#quiz'){
+ if(state.tab!=='quiz'){state.tab='quiz';state.filter='all';state.ch=0;state.mode='all'}
+ history.replaceState(null,'',location.pathname+location.search)
+}
 theme();draw()
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>notice('离线缓存不可用，仍可在线学习'))

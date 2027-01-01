@@ -23,3 +23,20 @@ figure{margin:20px 0 0;padding:14px 16px;background:var(--tint);border-radius:14
 canvas{width:100%;height:auto;max-height:330px;touch-action:none;display:block;background:radial-gradient(#bdcfe8 .8px,transparent 1px) 2px 2px / 17px 17px,#fafcff;border-radius:9px;cursor:crosshair}.dark canvas{filter:invert(.87) hue-rotate(180deg)}
 #toast{pointer-events:none;bottom:auto;top:8px}.answer math{display:math;math-style:normal}.answer math:only-child{display:block}.reason math,.front math{display:inline math}.answer,.reason{overflow-wrap:anywhere}
 @media(max-width:470px){.metadata{gap:6px}.metadata .pencil{margin-right:0}.metadata .icon{width:29px}.badge{font-size:12px;padding:4px 6px}.badge .ico{display:none}.answer math,.reason math{font-size:1em}}
+
+#quizTools:not([hidden]){display:flex;justify-content:space-between;gap:3px;margin-bottom:16px}
+#mix{font-size:14px;color:var(--muted);gap:6px;padding:5px 10px;border-radius:10px}#mix.on{background:var(--pale);color:var(--blue)}
+.number{margin-left:auto;font-variant-numeric:tabular-nums}
+.quiz h2{font-size:clamp(19px,2vw,25px);line-height:1.65;margin:28px 0 22px;font-weight:600}
+.choices{display:grid;gap:12px}.choices button{border:1px solid var(--line);border-radius:15px;padding:13px 17px;gap:14px;justify-content:flex-start;text-align:left;font-size:18px;min-height:61px}
+.choices b{background:var(--tint);color:var(--muted);font-size:14px;border-radius:50%;display:grid;place-items:center;width:30px;height:30px;flex:none}
+.choices .ico{margin-left:auto}.choices button:disabled{opacity:1;cursor:default}
+.quiz{--ok:#10775e;--err:#ad4b30}.dark .quiz{--ok:#6fdcbd;--err:#ffb193}
+.quiz .yes{color:var(--ok);border-color:var(--ok)}.quiz .no{color:var(--err);border-color:var(--err)}
+#feedback:not(:empty){margin-top:22px;padding-top:17px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#feedback .answer{font-size:18px;margin:10px 0 6px}#feedback .reason{font-size:16px}
+#feedback summary{cursor:pointer;color:var(--blue);margin-top:12px}
+#feedback .mainbtn{display:flex;margin:22px auto 0;width:100%}
+@media(max-width:790px){nav i{display:none}.quiz h2{margin:20px 0}.choices button{font-size:17px;gap:11px;padding:11px 13px;min-height:55px}#mix{font-size:13px;padding:5px 7px}#mix .ico{width:16px}#feedback .answer{font-size:17px}}
+@media(max-width:365px){#mix i{display:none}nav button{gap:3px}}
+.quiz h2{text-wrap:balance}#feedback .mainbtn{max-width:340px}

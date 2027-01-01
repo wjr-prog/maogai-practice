@@ -5,15 +5,18 @@
 <title>通信原理 · 记忆手册</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
 </head><body>
 <header><div class="bar"><a class="brand" href="./"><img src="icon.svg" alt="" width="38" height="38">通信原理<span>记忆手册</span></a>
-<nav><button data-tab="learn"><i data-i="cards"></i>记忆卡片</button><button data-tab="index"><i data-i="book"></i>知识索引</button><button data-tab="review"><i data-i="repeat"></i>待复习<b id="due"></b></button></nav>
+<nav><button data-tab="learn"><i data-i="cards"></i>记忆卡片</button><button data-tab="quiz"><i data-i="check"></i>刷题</button><button data-tab="index"><i data-i="book"></i>知识索引</button><button data-tab="review"><i data-i="repeat"></i>待复习<b id="due"></b></button></nav>
 <div class="tools"><button id="find" aria-label="搜索知识点" title="搜索知识点 (/)"><i data-i="search"></i></button><button id="theme"></button><button id="info" aria-label="使用说明" title="使用说明"><i data-i="help"></i></button></div></div></header>
 <div class="layout"><aside id="rail"><div class="progress"><div><strong>掌握进度</strong><span id="pc"></span></div><div class="meter"><span id="fill"></span></div><small id="stats"></small></div>
 <div class="chapHead">章节导航</div><div id="chapters"></div></aside>
 <main><div class="mobile"><select id="pick" aria-label="选择章节"></select><span id="compact"></span></div>
 <div id="toolbar"><div class="filters"><button data-f="all">全部</button><button data-f="focus">串讲重点</button><button data-f="hw">作业关联</button><button data-f="star"><i data-i="bookmark"></i>收藏</button></div>
 <button id="random" aria-label="切换随机顺序"><i data-i="shuffle"></i><span>随机</span></button></div>
+<div id="quizTools" hidden><div class="filters">
+<button data-mode="all">全部</button><button data-mode="单选">单选</button><button data-mode="判断">判断</button><button data-mode="wrong">错题 <span id="wrongCount"></span></button>
+</div><button id="mix"><i data-i="shuffle"></i>随机</button></div>
 <div id="search"><i data-i="search"></i><input id="query" type="search" placeholder="搜索知识点、公式含义或关联题号" aria-label="搜索"><button id="clear">清空</button></div>
 <div id="stage"></div></main></div>
-<dialog id="guide"><button id="close" aria-label="关闭"><i data-i="close"></i></button><h2>怎样用这本手册</h2><p>先看问题，试着说出答案或点击铅笔在草稿区画图。草稿只留在当前卡片，换卡即清空。翻面时核对公式、条件和单位，再选掌握程度。</p><p>选「没记住」或「不太熟」会加入待复习。答对并选「记住了」后移出。收藏和自评相互独立。</p><p>「串讲重点」表示复习课提到的主题，卡片还包含配套解释。作业关联只列对应编号。其余为课程补充，均非命题预测。</p><p>进度仅保存在当前浏览器。初次联网加载完成后可离线使用，清除网站数据会清空进度。</p><p class="keys">空格翻卡　← → 切换　1 / 2 / 3 自评　/ 搜索</p></dialog><div id="toast" role="status"></div>
-<script src="cards.js"></script><script src="figures.js"></script><script src="app.js"></script>
+<dialog id="guide"><button id="close" aria-label="关闭"><i data-i="close"></i></button><h2>怎样用这本手册</h2><p>先看问题，试着说出答案或点击铅笔在草稿区画图。草稿只留在当前卡片，换卡即清空。翻面时核对公式、条件和单位，再选掌握程度。</p><p>选「没记住」或「不太熟」会加入待复习。答对并选「记住了」后移出。收藏和自评相互独立。</p><p>「刷题」可选章节、题型和顺序。点选后看解析，答错的题会收进「错题」，答对后移出。刷题记录与卡片自评分别保存。</p><p>「串讲重点」表示复习课提到的主题，卡片还包含配套解释。作业关联只列对应编号。其余为课程补充，均非命题预测。</p><p>进度仅保存在当前浏览器。初次联网加载完成后可离线使用，清除网站数据会清空进度。</p><p class="keys">空格翻卡　← → 切换　1 / 2 / 3 自评　/ 搜索</p></dialog><div id="toast" role="status"></div>
+<script src="cards.js"></script><script src="figures.js"></script><script src="drill.js"></script><script src="app.js"></script>
 </body></html>
