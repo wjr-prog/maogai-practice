@@ -19,8 +19,10 @@ const shapes={
 function icon(k){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+shapes[k]+'"/></svg>'}
 all('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
 const chapters=['全部章节','绪论','确知信号','随机过程','信道','模拟调制','数字基带传输','数字带通传输']
-const topics={2:{"A":[171,40,39,41,42,43,173,44,174,45,46,175],"B":[176,49,177,178,50,179,180],"C":[28,55,181,182,183,21,184,53,49,66,58,39],"D":[182,21,41,61,185]}}
-const topicNames={A:'变换对',B:'性质',C:'概念',D:'自测'}
+const topics={"1":{"A":[1,13],"B":[3,5],"C":[4,7,6,186],"D":[12,9]},"2":{"A":[171,40,39,41,42,43,173,44,174,45,46,175],"B":[176,49,177,178,50,179,180],"C":[28,55,181,182,183,21,184,53,49,66,58,39],"D":[182,21,41,61,185]},"3":{"A":[188,66,70],"B":[67,187,68,57,69,45],"C":[62,73,63,72,64],"D":[74,75,76]},"4":{"A":[189,87,88,190,191,89],"B":[62,63,73,77,192,78,82,81,83,79]},"5":{"A":[95,97,99,101,92,24,193],"B":[102,103,108,107,109],"C":[104,194,105]},"6":{"A":[117,118,123,125],"B":[120,195,121],"C":[129,130,133,138,140,141,143,144]},"7":{"A":[196,153,154,155,197,152],"B":[147,148,198,162,135,158,165,167,169,170,199,164],"C":[60,59]}}
+const topicNames=[[],['系统','信息','速率','指标'],['变换对','性质','概念','自测'],['统计','平稳','噪声','窄带'],['信道模型','容量与链路'],['调幅','解调与角调','抗噪'],['码型','功率谱','传输'],['调制解调','性能','匹配滤波']]
+for(const g of Object.values(topics))g.must=[...new Set(Object.values(g).flat())]
+topics[0]={must:[...new Set(Object.values(topics).flatMap(g=>g.must))]}
 const storeKey='signals.recall.1'
 let state={topic:'',ch:0,tab:'learn',filter:'all',scores:{},star:{},last:{},dark:false,order:null,results:{},mode:'all',mix:null}
 try{Object.assign(state,JSON.parse(localStorage.getItem(storeKey)))}catch{}
@@ -59,11 +61,11 @@ function shuffle(a){
 function sync(){
  const {ch,filter,tab,scores}=state
  const groups=tab!=='quiz'&&topics[ch]
- if(!groups)state.topic=''
+ if(!groups||!groups[state.topic])state.topic=''
  const topic=groups&&groups[state.topic]
  $('#topics').hidden=!groups
  if(groups){
-   $('#topics').innerHTML=['',...Object.keys(groups)].map(k=>'<button data-topic="'+k+'" aria-pressed="'+(state.topic===k)+'">'+(k?topicNames[k]+' <small>'+groups[k].length+'</small>':'全章')+'</button>').join('')
+   $('#topics').innerHTML=['','must',...Object.keys(groups).filter(k=>k!=='must')].map(k=>'<button data-topic="'+k+'" aria-pressed="'+(state.topic===k)+'">'+(k?(k==='must'?(ch?'必背':'七章必背'):topicNames[ch][k.charCodeAt(0)-65])+' <small>'+groups[k].length+'</small>':ch?'全章':'全部卡片')+'</button>').join('')
  }
  const ok=cards.filter(c=>scores[c.id]===3).length, pc=Math.round(ok/cards.length*100)+'%'
  $('#stats').textContent='已掌握 '+ok+' / '+cards.length+' 张'
@@ -75,7 +77,7 @@ function sync(){
  $('#toolbar').style.display=quiz?'none':''
  $('#quizTools').hidden=!quiz
  const base=quiz?quizCards():cards.filter(c=>(tab!=='review'||pending(c))&&(filter==='all'||(filter==='star'?state.star[c.id]:c[filter])))
- const counts=chapters.map((_,j)=>base.filter(c=>!j||c.ch===j).length)
+ const counts=chapters.map((_,j)=>base.filter(c=>state.topic==='must'?topics[j].must.includes(c.id):!j||c.ch===j).length)
  $('#chapters').innerHTML=chapters.map((name,j)=>'<button data-ch="'+j+'" class="'+(ch===j?'on':'')+'">'+(j?'<span>0'+j+'</span>':icon('grid'))+name+'<small>'+counts[j]+'</small></button>').join('')
  $('#pick').innerHTML=chapters.map((name,j)=>'<option value="'+j+'">'+(j?'0'+j+'  ':'')+name+' ('+counts[j]+')</option>').join('')
  $('#pick').value=ch
@@ -109,7 +111,7 @@ function draw(){
  stage.innerHTML='<div class="summary">共 '+list.length+' 张　·　点击问题开始回忆</div><div class="list">'+list.map(c=>'<div class="row"><button data-id="'+c.id+'"><small>'+chapters[c.ch]+'　·　'+meta(c)+(state.scores[c.id]===3?'　✓ 已掌握':pending(c)?'　待复习':'')+'</small>'+c.q+'</button>'+star(c)+'</div>').join('')+'</div>';return
  }
  const c=active,n=list.indexOf(c)+1
- let head='<div class="metadata"><span class="badge">'+icon('book')+'第 '+c.ch+' 章 · '+chapters[c.ch]+'</span><span>'+(c.focus?'串讲重点':c.hw?'作业关联':'课程补充')+'</span>'+star(c)+'</div>'
+ let head='<div class="metadata"><span class="badge">'+icon('book')+(state.topic&&state.ch&&state.ch!==c.ch?'关联 · ':'')+'第 '+c.ch+' 章 · '+chapters[c.ch]+'</span><span>'+(c.focus?'串讲重点':c.hw?'作业关联':'课程补充')+'</span>'+star(c)+'</div>'
  const status=state.scores[c.id]
  let body=open?'<div class="back"><h2>'+c.q+'</h2><div class="answer">'+c.a+'</div><div class="reason">'+c.n+'</div>'+(c.art?figure(c.art):'')+'</div><div class="context"><span>'+meta(c)+'</span><button data-act="flip">收起答案</button></div>':art+'<div class="front" data-act="flip"><h1>'+c.q+'</h1><p>'+(status===3?'已掌握 · 试试还能不能说完整':status?'再想一遍，看看卡在哪里':'先试着回忆，再查看答案')+'</p></div>'
  const action=open?'<div class="ratings">'+['没记住','不太熟','记住了'].map((s,i)=>'<button data-rate="'+(i+1)+'" class="'+(status===i+1?'done':'')+'">'+icon(['close','loop','check'][i])+s+'</button>').join('')+'</div>':'<button data-act="flip" class="mainbtn">'+icon('eye')+'查看答案</button>'
@@ -144,7 +146,7 @@ function go(id){
  if(window.scrollY>0)window.scrollTo(0,0)
 }
 function tab(t){
- fromIndex=false;state.tab=t;state.filter='all';state.ch=0;$('#query').value='';go()
+ fromIndex=false;state.tab=t;state.topic='';state.filter='all';state.ch=0;$('#query').value='';go()
 }
 function rate(value){
  if(!open||!active)return
@@ -175,7 +177,7 @@ document.addEventListener('click',e=>{
  else if(d.next)go(+d.next)
  else if(d.topic!==undefined){state.topic=d.topic;fromIndex=false;go()}
  else if(d.f){state.filter=d.f;fromIndex=false;go()}
- else if(d.ch){state.ch=+d.ch;fromIndex=false;go()}
+ else if(d.ch)chapter(+d.ch)
  else if(d.star){
   const id=d.star;state.star[id]=!state.star[id];save()
   if(state.filter==='star'){notes=false;strokes=[];open=false;draw()}
@@ -192,7 +194,11 @@ $('#close').onclick=()=>$('#guide').close()
 $('#find').onclick=()=>{tab('index');$('#query').focus()}
 $('#clear').onclick=()=>{$('#query').value='';draw();$('#query').focus()}
 $('#query').oninput=draw
-$('#pick').onchange=e=>{state.ch=+e.target.value;fromIndex=false;go()}
+function chapter(ch){
+ if(state.topic!=='must')state.topic=''
+ state.ch=ch;fromIndex=false;go()
+}
+$('#pick').onchange=e=>chapter(+e.target.value)
 $('#random').onclick=()=>{
  if(state.order){state.order=null;go();notice('已恢复顺序');return}
  state.order=shuffle(cards.map(c=>c.id));delete state.last[key()];go();notice('已打乱顺序')
@@ -212,10 +218,12 @@ $('#mix').onclick=()=>{
  delete state.last[key()];go()
 }
 function route(){
- if(location.hash==='#fourier'||location.hash==='#ch2'){
-  state.ch=2;state.tab='learn';state.filter='all';state.topic=location.hash==='#fourier'?'A':''
+ const m=location.hash.match(/^#(must|ch)([1-7]?)$/)
+ if(m||location.hash==='#fourier'){
+  state.ch=m?Number(m[2]):2;state.tab='learn';state.filter='all'
+  state.topic=!m?'A':m[1]==='must'?'must':''
  }else if(location.hash==='#quiz'){
- if(state.tab!=='quiz'){state.tab='quiz';state.filter='all';state.ch=0;state.mode='all'}
+  if(state.tab!=='quiz'){state.tab='quiz';state.filter='all';state.ch=0;state.mode='all'}
  }else return false
  history.replaceState(null,'',location.pathname+location.search)
  fromIndex=false;$('#query').value='';go()
