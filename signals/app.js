@@ -19,11 +19,14 @@ const shapes={
 function icon(k){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+shapes[k]+'"/></svg>'}
 all('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
 const chapters=['全部章节','绪论','确知信号','随机过程','信道','模拟调制','数字基带传输','数字带通传输']
+const topics={2:{"A":[171,40,39,41,42,43,173,44,174,45,46,175],"B":[176,49,177,178,50,179,180],"C":[28,55,181,182,183,21,184,53,49,66,58,39],"D":[182,21,41,61,185]}}
+const topicNames={A:'变换对',B:'性质',C:'概念',D:'自测'}
 const storeKey='signals.recall.1'
-let state={ch:0,tab:'learn',filter:'all',scores:{},star:{},last:{},dark:false,order:null,results:{},mode:'all',mix:null}
+let state={topic:'',ch:0,tab:'learn',filter:'all',scores:{},star:{},last:{},dark:false,order:null,results:{},mode:'all',mix:null}
 try{Object.assign(state,JSON.parse(localStorage.getItem(storeKey)))}catch{}
+if(state.order)state.order.push(...cards.map(c=>c.id).filter(id=>!state.order.includes(id)))
 let notes=false,strokes=[],open=false,fromIndex=false,list=[],active,tid,priorY=0
-const key=()=>[state.tab,state.ch,state.tab==='quiz'?state.mode:state.filter].join('-')
+const key=()=>[state.tab,state.ch,state.tab==='quiz'?state.mode:state.filter].join('-')+(state.topic?'-'+state.topic:'')
 function save(){try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{notice('当前浏览器无法保存进度')}}
 function notice(t){clearTimeout(tid);$('#toast').textContent=t;tid=setTimeout(()=>$('#toast').textContent='',1800)}
 function theme(){
@@ -55,6 +58,13 @@ function shuffle(a){
 }
 function sync(){
  const {ch,filter,tab,scores}=state
+ const groups=tab!=='quiz'&&topics[ch]
+ if(!groups)state.topic=''
+ const topic=groups&&groups[state.topic]
+ $('#topics').hidden=!groups
+ if(groups){
+   $('#topics').innerHTML=['',...Object.keys(groups)].map(k=>'<button data-topic="'+k+'" aria-pressed="'+(state.topic===k)+'">'+(k?topicNames[k]+' <small>'+groups[k].length+'</small>':'全章')+'</button>').join('')
+ }
  const ok=cards.filter(c=>scores[c.id]===3).length, pc=Math.round(ok/cards.length*100)+'%'
  $('#stats').textContent='已掌握 '+ok+' / '+cards.length+' 张'
  $('#compact').textContent='已掌握 '+ok+' / '+cards.length
@@ -79,8 +89,9 @@ function sync(){
  $('#random').classList.toggle('on',!!state.order)
  $('#random').setAttribute('aria-pressed',!!state.order)
  const q=tab==='index'?clean($('#query').value):''
- list=base.filter(c=>(!ch||c.ch===ch)&&(!q||findText[c.id-1].includes(q)))
+ list=base.filter(c=>(topic?topic.includes(c.id):!ch||c.ch===ch)&&(!q||findText[c.id-1].includes(q)))
  const order=quiz?state.mix:state.order
+ if(topic&&(!order||tab==='index'))list.sort((a,b)=>topic.indexOf(a.id)-topic.indexOf(b.id))
  if(order&&tab!=='index')list.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
  active=list.find(c=>c.id===state.last[key()])||list[0]
  if(active)state.last[key()]=active.id
@@ -162,6 +173,7 @@ document.addEventListener('click',e=>{
  else if(d.mode){state.mode=d.mode;go()}
  else if(d.choice!==undefined)answerQuiz(+d.choice)
  else if(d.next)go(+d.next)
+ else if(d.topic!==undefined){state.topic=d.topic;fromIndex=false;go()}
  else if(d.f){state.filter=d.f;fromIndex=false;go()}
  else if(d.ch){state.ch=+d.ch;fromIndex=false;go()}
  else if(d.star){
@@ -199,9 +211,16 @@ $('#mix').onclick=()=>{
  state.mix=state.mix?null:shuffle(drills.map(d=>d.id))
  delete state.last[key()];go()
 }
-if(location.hash==='#quiz'){
+function route(){
+ if(location.hash==='#fourier'||location.hash==='#ch2'){
+  state.ch=2;state.tab='learn';state.filter='all';state.topic=location.hash==='#fourier'?'A':''
+ }else if(location.hash==='#quiz'){
  if(state.tab!=='quiz'){state.tab='quiz';state.filter='all';state.ch=0;state.mode='all'}
+ }else return false
  history.replaceState(null,'',location.pathname+location.search)
+ fromIndex=false;$('#query').value='';go()
+ return true
 }
-theme();draw()
+window.addEventListener('hashchange',route)
+theme();if(!route())draw()
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>notice('离线缓存不可用，仍可在线学习'))

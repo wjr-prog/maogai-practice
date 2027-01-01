@@ -21,7 +21,7 @@ figure{margin:20px 0 0;padding:14px 16px;background:var(--tint);border-radius:14
 #pad{margin:14px 0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 15px 14px}
 #pad>div{display:flex;align-items:center;gap:15px;font-size:13px;color:var(--muted);padding:0 0 8px}#pad button{color:var(--blue);padding:3px}#pad button:first-child{margin-left:auto}
 canvas{width:100%;height:auto;max-height:330px;touch-action:none;display:block;background:radial-gradient(#bdcfe8 .8px,transparent 1px) 2px 2px / 17px 17px,#fafcff;border-radius:9px;cursor:crosshair}.dark canvas{filter:invert(.87) hue-rotate(180deg)}
-#toast{pointer-events:none;bottom:auto;top:8px}.answer math{display:math;math-style:normal}.answer math:only-child{display:block}.reason math,.front math{display:inline math}.answer,.reason{overflow-wrap:anywhere}
+#toast{pointer-events:none;bottom:auto;top:8px}.answer math{math-style:normal}.answer math.mixed{display:inline math}.reason math,.front math{display:inline math}.answer,.reason{overflow-wrap:anywhere}
 @media(max-width:470px){.metadata{gap:6px}.metadata .pencil{margin-right:0}.metadata .icon{width:29px}.badge{font-size:12px;padding:4px 6px}.badge .ico{display:none}.answer math,.reason math{font-size:1em}}
 
 #quizTools:not([hidden]){display:flex;justify-content:space-between;gap:3px;margin-bottom:16px}
@@ -40,3 +40,9 @@ canvas{width:100%;height:auto;max-height:330px;touch-action:none;display:block;b
 @media(max-width:790px){nav i{display:none}.quiz h2{margin:20px 0}.choices button{font-size:17px;gap:11px;padding:11px 13px;min-height:55px}#mix{font-size:13px;padding:5px 7px}#mix .ico{width:16px}#feedback .answer{font-size:17px}}
 @media(max-width:365px){#mix i{display:none}nav button{gap:3px}}
 .quiz h2{text-wrap:balance}#feedback .mainbtn{max-width:340px}
+#topics:not([hidden]){display:flex;gap:8px;align-items:center;margin:-6px 0 16px;flex-wrap:wrap}
+#topics button{padding:6px 12px;border-radius:9px;color:var(--muted);font-size:14px;gap:5px;min-height:38px}
+#topics button[aria-pressed=true]{background:var(--pale);color:var(--blue);font-weight:600}
+#topics small{font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:490px){#topics:not([hidden]){gap:0;justify-content:space-between;margin:-4px 0 10px}#topics button{padding:5px 6px;font-size:13px;gap:3px}}
+@media(max-width:355px){#topics small{display:none}}
